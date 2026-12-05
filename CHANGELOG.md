@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-05
+
 ### Changed
 - Per-PDU log lines (every PDU sent or received, enquire_link keepalives included, and responses relayed to the original sender) are logged at `debug` instead of `info`. Session lifecycle (connect, bind, read loop and enquire_link timer start, close, stop) stays at `info`; timeouts and failures keep their level.
 
@@ -348,7 +350,8 @@ privately; this is the initial open-source cut under the MIT license.
 - Removed the unused `tokio-rustls` dependency (the TLS path uses
   `tokio-native-tls`); moved `env_logger` / `test-log` to dev-dependencies.
 
-[Unreleased]: https://github.com/Real-Time-Telecom-B-V/smpp34/compare/v1.5.1...main
+[Unreleased]: https://github.com/Real-Time-Telecom-B-V/smpp34/compare/v1.5.2...main
+[1.5.2]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.2
 [1.5.1]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.1
 [1.5.0]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.0
 [1.4.1]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.4.1
