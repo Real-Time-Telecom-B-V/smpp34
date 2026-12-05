@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 use bytes::BytesMut;
-use log::{error, info, warn};
+use log::{debug, error, info, warn};
 use std::{
     net::{IpAddr, SocketAddr},
     sync::{
@@ -129,7 +129,7 @@ impl ESME {
         if self.can_receive {
             let sequence_number = self.next_sequence_number();
             deliver_sm.set_sequence_number(sequence_number);
-            info!(
+            debug!(
                 "[{} on server {}] sending deliver_sm with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -153,7 +153,7 @@ impl ESME {
                             if let Some(deliver_sm_resp) =
                                 response.as_any().downcast_ref::<deliver_sm_resp>()
                             {
-                                info!("[{} on server {}] received deliver_sm_resp with sequence_number {}", self.client_address, self.server_address, sequence_number);
+                                debug!("[{} on server {}] received deliver_sm_resp with sequence_number {}", self.client_address, self.server_address, sequence_number);
                                 Ok(deliver_sm_resp.clone())
                             } else if let Some(generic_nack) =
                                 response.as_any().downcast_ref::<generic_nack>()
@@ -191,7 +191,7 @@ impl ESME {
     pub async fn send_unbind(&self) -> Result<unbind_resp, SmppError> {
         let sequence_number = self.next_sequence_number();
         let unbind = unbind::with_sequence_number(sequence_number);
-        info!(
+        debug!(
             "[{} on server {}] sending unbind with sequence_number {}",
             self.client_address, self.server_address, sequence_number
         );
@@ -219,7 +219,7 @@ impl ESME {
             Ok(Ok(response)) => {
                 // response can be either unbind_resp or generic_nack
                 if let Some(unbind_resp) = response.as_any().downcast_ref::<unbind_resp>() {
-                    info!(
+                    debug!(
                         "[{} on server {}] received unbind_resp with sequence_number {}",
                         self.client_address, self.server_address, sequence_number
                     );
@@ -291,7 +291,7 @@ impl ESME {
     pub async fn send_data_sm_pdu(&self, mut data_sm: data_sm) -> Result<data_sm_resp, SmppError> {
         let sequence_number = self.next_sequence_number();
         data_sm.set_sequence_number(sequence_number);
-        info!(
+        debug!(
             "[{} on server {}] sending data_sm with sequence_number {}",
             self.client_address, self.server_address, sequence_number
         );
@@ -313,7 +313,7 @@ impl ESME {
                         // response can be either data_sm_resp or generic_nack
                         if let Some(data_sm_resp) = response.as_any().downcast_ref::<data_sm_resp>()
                         {
-                            info!(
+                            debug!(
                                 "[{} on server {}] received data_sm_resp with sequence_number {}",
                                 self.client_address, self.server_address, sequence_number
                             );
@@ -373,7 +373,7 @@ impl ESME {
                 esme_addr,
                 ms_availability_status,
             );
-            info!(
+            debug!(
                 "[{} on server {}] sending alert_notification with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );

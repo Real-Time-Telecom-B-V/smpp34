@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+### Changed
+- Per-PDU log lines (every PDU sent or received, enquire_link keepalives included, and responses relayed to the original sender) are logged at `debug` instead of `info`. Session lifecycle (connect, bind, read loop and enquire_link timer start, close, stop) stays at `info`; timeouts and failures keep their level.
+
 ## [1.5.1] - 2026-11-02
 
 ### Fixed
