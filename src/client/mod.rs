@@ -157,7 +157,7 @@ impl SMSC {
         if self.can_send {
             let sequence_number = self.next_sequence_number();
             submit_sm.set_sequence_number(sequence_number);
-            info!(
+            debug!(
                 "[{} on server {}] sending submit_sm with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -187,7 +187,7 @@ impl SMSC {
                     // response can be either submit_sm_resp or generic_nack
                     if let Some(submit_sm_resp) = response.as_any().downcast_ref::<submit_sm_resp>()
                     {
-                        info!(
+                        debug!(
                             "[{} on server {}] received submit_sm_resp with sequence_number {}",
                             self.client_address, self.server_address, sequence_number
                         );
@@ -225,7 +225,7 @@ impl SMSC {
     pub async fn send_unbind(&self) -> Result<unbind_resp, SmppError> {
         let sequence_number = self.next_sequence_number();
         let unbind = unbind::with_sequence_number(sequence_number);
-        info!(
+        debug!(
             "[{} on server {}] sending unbind with sequence_number {}",
             self.client_address, self.server_address, sequence_number
         );
@@ -253,7 +253,7 @@ impl SMSC {
             Ok(Ok(response)) => {
                 // response can be either unbind_resp or generic_nack
                 if let Some(unbind_resp) = response.as_any().downcast_ref::<unbind_resp>() {
-                    info!(
+                    debug!(
                         "[{} on server {}] received unbind_resp with sequence_number {}",
                         self.client_address, self.server_address, sequence_number
                     );
@@ -326,7 +326,7 @@ impl SMSC {
         if self.can_send {
             let sequence_number = self.next_sequence_number();
             data_sm.set_sequence_number(sequence_number);
-            info!(
+            debug!(
                 "[{} on server {}] sending data_sm with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -355,7 +355,7 @@ impl SMSC {
                 Ok(Ok(response)) => {
                     // response can be either data_sm_resp or generic_nack
                     if let Some(data_sm_resp) = response.as_any().downcast_ref::<data_sm_resp>() {
-                        info!(
+                        debug!(
                             "[{} on server {}] received data_sm_resp with sequence_number {}",
                             self.client_address, self.server_address, sequence_number
                         );
@@ -414,7 +414,7 @@ impl SMSC {
                 _dest_addr_npi,
                 _destination_addr,
             );
-            info!(
+            debug!(
                 "[{} on server {}] sending cancel_sm with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -444,7 +444,7 @@ impl SMSC {
                     // response can be either cancel_sm_resp or generic_nack
                     if let Some(cancel_sm_resp) = response.as_any().downcast_ref::<cancel_sm_resp>()
                     {
-                        info!(
+                        debug!(
                             "[{} on server {}] received cancel_sm_resp with sequence_number {}",
                             self.client_address, self.server_address, sequence_number
                         );
@@ -495,7 +495,7 @@ impl SMSC {
                 source_addr_npi,
                 source_addr,
             );
-            info!(
+            debug!(
                 "[{} on server {}] sending query_sm with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -524,7 +524,7 @@ impl SMSC {
                 Ok(Ok(response)) => {
                     // response can be either query_sm_resp or generic_nack
                     if let Some(query_sm_resp) = response.as_any().downcast_ref::<query_sm_resp>() {
-                        info!(
+                        debug!(
                             "[{} on server {}] received query_sm_resp with sequence_number {}",
                             self.client_address, self.server_address, sequence_number
                         );
@@ -585,7 +585,7 @@ impl SMSC {
                 sm_default_msg_id,
                 short_message,
             );
-            info!(
+            debug!(
                 "[{} on server {}] sending replace_sm with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -616,7 +616,7 @@ impl SMSC {
                     if let Some(replace_sm_resp) =
                         response.as_any().downcast_ref::<replace_sm_resp>()
                     {
-                        info!(
+                        debug!(
                             "[{} on server {}] received replace_sm_resp with sequence_number {}",
                             self.client_address, self.server_address, sequence_number
                         );
@@ -705,7 +705,7 @@ impl SMSC {
         if self.can_send {
             let sequence_number = self.next_sequence_number();
             submit_sm_multi.set_sequence_number(sequence_number);
-            info!(
+            debug!(
                 "[{} on server {}] sending submit_sm_multi with sequence_number {}",
                 self.client_address, self.server_address, sequence_number
             );
@@ -736,7 +736,7 @@ impl SMSC {
                     if let Some(submit_sm_multi_resp) =
                         response.as_any().downcast_ref::<submit_sm_multi_resp>()
                     {
-                        info!("[{} on server {}] received submit_sm_multi_resp with sequence_number {}", self.client_address, self.server_address, sequence_number);
+                        debug!("[{} on server {}] received submit_sm_multi_resp with sequence_number {}", self.client_address, self.server_address, sequence_number);
                         Ok(submit_sm_multi_resp.clone())
                     } else if let Some(generic_nack) =
                         response.as_any().downcast_ref::<generic_nack>()
@@ -1550,7 +1550,7 @@ impl SmppClient {
                                     while send_enquire_link.load(Ordering::SeqCst) {
                                         let sequence_number = enquire_link_sequence_number
                                             .fetch_add(1, Ordering::SeqCst);
-                                        info!("[{} on server {}] sending enquire_link with sequence_number {}", connection_information.client_address, connection_information.server_address, sequence_number);
+                                        debug!("[{} on server {}] sending enquire_link with sequence_number {}", connection_information.client_address, connection_information.server_address, sequence_number);
 
                                         if let Err(e) = enquire_link_writer_tx
                                             .send(WriteFrame {
@@ -1671,7 +1671,7 @@ impl SmppClient {
                                                                     header, &pdu,
                                                                 ) {
                                                                     Ok(deliver_sm) => {
-                                                                        info!("[{} on server {}] received deliver_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                        debug!("[{} on server {}] received deliver_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                         let handler =
                                                                             listener.clone();
                                                                         let conn =
@@ -1708,7 +1708,7 @@ impl SmppClient {
                                                                 match data_sm::decode(header, &pdu)
                                                                 {
                                                                     Ok(data_sm) => {
-                                                                        info!("[{} on server {}] received data_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                        debug!("[{} on server {}] received data_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                         let handler =
                                                                             listener.clone();
                                                                         let conn =
@@ -1764,7 +1764,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(submit_sm_resp) => {
-                                                                                info!("[{} on server {}] received submit_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received submit_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -1774,7 +1774,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(submit_sm_resp.clone())) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] submit_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] submit_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send submit_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -1824,7 +1824,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(submit_sm_multi_resp) => {
-                                                                                info!("[{} on server {}] received submit_sm_multi_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received submit_sm_multi_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -1834,7 +1834,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(submit_sm_multi_resp)) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] submit_sm_multi_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] submit_sm_multi_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send submit_sm_multi_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -1883,7 +1883,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(data_sm_resp) => {
-                                                                                info!("[{} on server {}] received data_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received data_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -1893,7 +1893,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(data_sm_resp)) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] data_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] data_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send data_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -1940,7 +1940,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(cancel_sm_resp) => {
-                                                                                info!("[{} on server {}] received cancel_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received cancel_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -1950,7 +1950,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(cancel_sm_resp)) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] cancel_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] cancel_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send cancel_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -1997,7 +1997,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(query_sm_resp) => {
-                                                                                info!("[{} on server {}] received query_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received query_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -2007,7 +2007,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(query_sm_resp)) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] query_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] query_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send query_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -2054,7 +2054,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(replace_sm_resp) => {
-                                                                                info!("[{} on server {}] received replace_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received replace_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -2064,7 +2064,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(replace_sm_resp)) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] replace_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] replace_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send replace_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -2096,7 +2096,7 @@ impl SmppClient {
                                                                     header, &pdu,
                                                                 ) {
                                                                     Ok(alert_notification) => {
-                                                                        info!("[{} on server {}] received alert_notification with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                        debug!("[{} on server {}] received alert_notification with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                         let handler =
                                                                             listener.clone();
                                                                         let connection_information =
@@ -2124,10 +2124,10 @@ impl SmppClient {
                                                                     header, &pdu,
                                                                 ) {
                                                                     Ok(enquire_link) => {
-                                                                        info!("[{} on server {}] received enquire_link with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                        debug!("[{} on server {}] received enquire_link with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                         let enquire_link_resp =
                                                                             enquire_link.accept();
-                                                                        info!("[{} on server {}] sending enquire_link_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                        debug!("[{} on server {}] sending enquire_link_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                         if tx.send(WriteFrame { our_sequence_number: None, pdu: enquire_link_resp.encode(), oneshot: None }).await.is_err() {
                                                                             error!("[{} on server {}] writer channel closed, stopping read loop", connection_information.client_address, connection_information.server_address);
                                                                             writer_dead = true;
@@ -2148,7 +2148,7 @@ impl SmppClient {
                                                                 == CommandId::enquire_link_resp
                                                                     as u32
                                                             {
-                                                                info!("[{} on server {}] received enquire_link_resp for sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                debug!("[{} on server {}] received enquire_link_resp for sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
 
                                                                 // Forward to enquire_link timer task; if that task has already exited, the read loop will detect that via enquire_link_ticker.is_finished() below and break cleanly.
                                                                 if let Err(e) = enquire_link_tx
@@ -2231,7 +2231,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(unbind_resp) => {
-                                                                                info!("[{} on server {}] received unbind_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received unbind_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -2241,7 +2241,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(unbind_resp.clone())) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] unbind_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] unbind_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send unbind_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -2289,7 +2289,7 @@ impl SmppClient {
                                                                             header, &pdu,
                                                                         ) {
                                                                             Ok(generic_nack) => {
-                                                                                info!("[{} on server {}] received generic_nack with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                                                debug!("[{} on server {}] received generic_nack with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                                                 let connection_information = connection_information.clone();
 
                                                                                 // Send the response to the original sender
@@ -2299,7 +2299,7 @@ impl SmppClient {
                                                                                 {
                                                                                     match oneshot.send(Box::new(generic_nack.clone())) {
                                                                                         Ok(_) => {
-                                                                                            info!("[{} on server {}] generic_nack sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                                            debug!("[{} on server {}] generic_nack sent to original sender", connection_information.client_address, connection_information.server_address);
                                                                                         },
                                                                                         Err(_) => {
                                                                                             error!("[{} on server {}] unable to send generic_nack to original sender", connection_information.client_address, connection_information.server_address);

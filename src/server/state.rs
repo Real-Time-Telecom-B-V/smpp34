@@ -12,7 +12,7 @@ use bytes::BytesMut;
 use std::io::Cursor;
 use tokio::io::AsyncRead;
 
-use log::{error, info};
+use log::{debug, error, info};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
     net::TcpStream,
@@ -158,7 +158,7 @@ async fn read_loop(
 
         while send_enquire_link.load(Ordering::SeqCst) {
             let sequence_number = enquire_link_sequence_number.fetch_add(1, Ordering::SeqCst);
-            info!(
+            debug!(
                 "[{} on server {}] sending enquire_link with sequence_number {}",
                 connection_information.client_address,
                 connection_information.server_address,
@@ -285,7 +285,7 @@ async fn read_loop(
                                 {
                                     match submit_sm::decode(header, &pdu) {
                                         Ok(submit_sm) => {
-                                            info!("[{} on server {}] received submit_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received submit_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let handler = listener.clone();
                                             let conn = connection_information.clone();
                                             let sid = session_id.clone();
@@ -332,7 +332,7 @@ async fn read_loop(
                                 {
                                     match submit_sm_multi::decode(header, &pdu) {
                                         Ok(submit_sm_multi) => {
-                                            info!("[{} on server {}] received submit_sm_multi with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received submit_sm_multi with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let handler = listener.clone();
                                             let conn = connection_information.clone();
                                             let sid = session_id.clone();
@@ -382,7 +382,7 @@ async fn read_loop(
                                 } else if header.command_id == CommandId::data_sm as u32 {
                                     match data_sm::decode(header, &pdu) {
                                         Ok(data_sm) => {
-                                            info!("[{} on server {}] received data_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received data_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let handler = listener.clone();
                                             let conn = connection_information.clone();
                                             let sid = session_id.clone();
@@ -428,7 +428,7 @@ async fn read_loop(
                                 {
                                     match cancel_sm::decode(header, &pdu) {
                                         Ok(cancel_sm) => {
-                                            info!("[{} on server {}] received cancel_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received cancel_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let handler = listener.clone();
                                             let conn = connection_information.clone();
                                             let sid = session_id.clone();
@@ -475,7 +475,7 @@ async fn read_loop(
                                 {
                                     match query_sm::decode(header, &pdu) {
                                         Ok(query_sm) => {
-                                            info!("[{} on server {}] received query_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received query_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let handler = listener.clone();
                                             let conn = connection_information.clone();
                                             let sid = session_id.clone();
@@ -522,7 +522,7 @@ async fn read_loop(
                                 {
                                     match replace_sm::decode(header, &pdu) {
                                         Ok(replace_sm) => {
-                                            info!("[{} on server {}] received replace_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received replace_sm with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let handler = listener.clone();
                                             let conn = connection_information.clone();
                                             let sid = session_id.clone();
@@ -566,9 +566,9 @@ async fn read_loop(
                                 } else if header.command_id == CommandId::enquire_link as u32 {
                                     match enquire_link::decode(header, &pdu) {
                                         Ok(enquire_link) => {
-                                            info!("[{} on server {}] received enquire_link with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received enquire_link with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let enquire_link_resp = enquire_link.accept();
-                                            info!("[{} on server {}] sending enquire_link_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] sending enquire_link_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             if tx
                                                 .send(WriteFrame {
                                                     our_sequence_number: None,
@@ -604,7 +604,7 @@ async fn read_loop(
                                         }
                                     }
                                 } else if header.command_id == CommandId::enquire_link_resp as u32 {
-                                    info!("[{} on server {}] received enquire_link_resp for sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                    debug!("[{} on server {}] received enquire_link_resp for sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
 
                                     // Forward to enquire_link timer task; if that task has already exited, the read loop will detect that via enquire_link_ticker.is_finished() below and break cleanly.
                                     if let Err(e) =
@@ -635,7 +635,7 @@ async fn read_loop(
 
                                     match unbind::decode(header, &pdu) {
                                         Ok(unbind) => {
-                                            info!("[{} on server {}] received unbind with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                            debug!("[{} on server {}] received unbind with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                             let unbind_resp = listener
                                                 .on_unbind(
                                                     unbind.clone(),
@@ -695,7 +695,7 @@ async fn read_loop(
                                         } else {
                                             match deliver_sm_resp::decode(header, &pdu) {
                                                 Ok(deliver_sm_resp) => {
-                                                    info!("[{} on server {}] received deliver_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                    debug!("[{} on server {}] received deliver_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                     let connection_information =
                                                         connection_information.clone();
 
@@ -705,7 +705,7 @@ async fn read_loop(
                                                             .send(Box::new(deliver_sm_resp.clone()))
                                                         {
                                                             Ok(_) => {
-                                                                info!("[{} on server {}] deliver_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                debug!("[{} on server {}] deliver_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                             }
                                                             Err(_) => {
                                                                 error!("[{} on server {}] unable to send deliver_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -758,7 +758,7 @@ async fn read_loop(
                                         } else {
                                             match data_sm_resp::decode(header, &pdu) {
                                                 Ok(data_sm_resp) => {
-                                                    info!("[{} on server {}] received data_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                    debug!("[{} on server {}] received data_sm_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                     let connection_information =
                                                         connection_information.clone();
 
@@ -768,7 +768,7 @@ async fn read_loop(
                                                             .send(Box::new(data_sm_resp.clone()))
                                                         {
                                                             Ok(_) => {
-                                                                info!("[{} on server {}] data_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                debug!("[{} on server {}] data_sm_resp sent to original sender", connection_information.client_address, connection_information.server_address);
                                                             }
                                                             Err(_) => {
                                                                 error!("[{} on server {}] unable to send data_sm_resp to original sender", connection_information.client_address, connection_information.server_address);
@@ -821,7 +821,7 @@ async fn read_loop(
                                         } else {
                                             match generic_nack::decode(header, &pdu) {
                                                 Ok(generic_nack) => {
-                                                    info!("[{} on server {}] received generic_nack with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                    debug!("[{} on server {}] received generic_nack with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
                                                     let connection_information =
                                                         connection_information.clone();
 
@@ -831,7 +831,7 @@ async fn read_loop(
                                                             .send(Box::new(generic_nack.clone()))
                                                         {
                                                             Ok(_) => {
-                                                                info!("[{} on server {}] generic_nack sent to original sender", connection_information.client_address, connection_information.server_address);
+                                                                debug!("[{} on server {}] generic_nack sent to original sender", connection_information.client_address, connection_information.server_address);
                                                             }
                                                             Err(_) => {
                                                                 error!("[{} on server {}] unable to send generic_nack to original sender", connection_information.client_address, connection_information.server_address);
