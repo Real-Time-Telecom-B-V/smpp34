@@ -25,7 +25,7 @@ use crate::{
     bind_receiver, bind_receiver_resp, bind_transceiver, bind_transceiver_resp, bind_transmitter,
     bind_transmitter_resp, cancel_sm, common::SmppError, data_sm, data_sm_resp, deliver_sm_resp,
     enquire_link, generic_nack, query_sm, replace_sm, server::ESME, submit_sm, submit_sm_multi,
-    unbind, CommandHeader, CommandId, SmppReply, SmppServerListener, WriteFrame,
+    unbind, unbind_resp, CommandHeader, CommandId, SmppReply, SmppServerListener, WriteFrame,
 };
 
 use crate::SmppConnectionInformation;
@@ -801,6 +801,52 @@ async fn read_loop(
                                                 }
                                             }
                                         }
+                                    } else {
+                                        error!("[{} on server {}] No pending request for sequence_number {}", connection_information.client_address, connection_information.server_address, header.sequence_number);
+                                    }
+                                } else if header.command_id == CommandId::unbind_resp as u32 {
+                                    // The answer to an unbind this server sent (ESME::send_unbind,
+                                    // SMPP 3.4 §4.2). It is handed to the waiting sender and ends
+                                    // the session, as the client does on the unbind_resp to its own
+                                    // unbind. One that answers no request of ours is logged and
+                                    // otherwise ignored: a response is never nacked.
+                                    let mut guard = pending_requests.lock().await;
+                                    if let Some((time, oneshot)) =
+                                        guard.remove(&header.sequence_number)
+                                    {
+                                        drop(guard); // Explicitly drop the mutex guard so writes are not blocked
+
+                                        let lapsed = time.elapsed().as_millis();
+                                        if lapsed > response_timer.into() {
+                                            error!("[{} on server {}] Response came in for sequence_number {} after time-out {}ms lapsed", connection_information.client_address, connection_information.server_address, header.sequence_number, lapsed);
+                                            listener
+                                                .on_timeout(header.sequence_number, &session_id)
+                                                .await;
+                                        } else {
+                                            match unbind_resp::decode(header, &pdu) {
+                                                Ok(unbind_resp) => {
+                                                    debug!("[{} on server {}] received unbind_resp with sequence_number {}", connection_information.client_address, connection_information.server_address, potential_seq_no);
+                                                    if let Some(oneshot) = oneshot {
+                                                        if oneshot
+                                                            .send(Box::new(unbind_resp))
+                                                            .is_err()
+                                                        {
+                                                            error!("[{} on server {}] unable to send unbind_resp to original sender", connection_information.client_address, connection_information.server_address);
+                                                        }
+                                                    } else {
+                                                        error!("[{} on server {}] No oneshot channel registered for unbind", connection_information.client_address, connection_information.server_address);
+                                                    }
+                                                }
+                                                Err(error) => {
+                                                    error!("[{} on server {}] unable to decode unbind_resp: {:?}, PDU ({} bytes): {:02X?}", connection_information.client_address, connection_information.server_address, error, pdu.len(), pdu);
+                                                }
+                                            }
+                                        }
+
+                                        // The unbind is answered: the session is over.
+                                        enquire_link_ticker.abort();
+                                        last_pdu_was_unbind = true;
+                                        break;
                                     } else {
                                         error!("[{} on server {}] No pending request for sequence_number {}", connection_information.client_address, connection_information.server_address, header.sequence_number);
                                     }
