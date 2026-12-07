@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+## [1.5.3] - 2026-12-07
+
 ### Fixed
 - **The server takes the `unbind_resp` to an unbind it sent.** `ESME::send_unbind` used to wait out its response timer and fail, because the server's read loop did not route `unbind_resp` to the waiting request; the ESME's `unbind_resp` drew a `generic_nack` (`ESME_RINVCMDID`), and the session stayed up until the ESME closed the connection. The answer now reaches `send_unbind`, and the session ends on it (the connection closes and `on_esme_unbound` follows), as on the client side.
 
@@ -353,7 +355,8 @@ privately; this is the initial open-source cut under the MIT license.
 - Removed the unused `tokio-rustls` dependency (the TLS path uses
   `tokio-native-tls`); moved `env_logger` / `test-log` to dev-dependencies.
 
-[Unreleased]: https://github.com/Real-Time-Telecom-B-V/smpp34/compare/v1.5.2...main
+[Unreleased]: https://github.com/Real-Time-Telecom-B-V/smpp34/compare/v1.5.3...main
+[1.5.3]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.3
 [1.5.2]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.2
 [1.5.1]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.1
 [1.5.0]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.0
