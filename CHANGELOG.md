@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+### Fixed
+- **The server takes the `unbind_resp` to an unbind it sent.** `ESME::send_unbind` used to wait out its response timer and fail, because the server's read loop did not route `unbind_resp` to the waiting request; the ESME's `unbind_resp` drew a `generic_nack` (`ESME_RINVCMDID`), and the session stayed up until the ESME closed the connection. The answer now reaches `send_unbind`, and the session ends on it (the connection closes and `on_esme_unbound` follows), as on the client side.
+
 ## [1.5.2] - 2026-12-05
 
 ### Changed
