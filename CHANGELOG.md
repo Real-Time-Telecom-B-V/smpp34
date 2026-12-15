@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/) — see
 
 ## [Unreleased]
 
+## [1.5.4] - 2026-12-15
+
+### Security
+- Minimum versions raised so the TLS client cannot resolve affected releases: rustls 0.23.46 (RUSTSEC-2026-0346, -0347, -0348, -0349), rustls-webpki 0.103.16 (RUSTSEC-2026-0382) and tokio 1.53.3 (RUSTSEC-2026-0386).
+
 ## [1.5.3] - 2026-12-07
 
 ### Fixed
@@ -355,7 +360,8 @@ privately; this is the initial open-source cut under the MIT license.
 - Removed the unused `tokio-rustls` dependency (the TLS path uses
   `tokio-native-tls`); moved `env_logger` / `test-log` to dev-dependencies.
 
-[Unreleased]: https://github.com/Real-Time-Telecom-B-V/smpp34/compare/v1.5.3...main
+[Unreleased]: https://github.com/Real-Time-Telecom-B-V/smpp34/compare/v1.5.4...main
+[1.5.4]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.4
 [1.5.3]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.3
 [1.5.2]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.2
 [1.5.1]: https://github.com/Real-Time-Telecom-B-V/smpp34/releases/tag/v1.5.1
