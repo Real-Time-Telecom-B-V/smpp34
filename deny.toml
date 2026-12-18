@@ -13,7 +13,10 @@ all-features = true
 # A yanked crate or an open RustSec advisory fails the audit.
 version = 2
 yanked = "deny"
-ignore = []
+ignore = [
+    # chrono: unmaintained, no vulnerability and no fixed version.
+    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no vulnerability, no fixed version" },
+]
 
 [bans]
 multiple-versions = "warn"

@@ -1120,6 +1120,10 @@ fn tls_client_config(roots: RootCertStore) -> Result<Arc<ClientConfig>, String> 
         );
     }
 
+    // rustls 0.23.48 deprecated the ring provider because ring has no post-quantum
+    // key exchange. ring stays: it needs no system library, so the wheel builds in a
+    // bare manylinux container. Moving to aws-lc-rs is a separate dependency decision.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
@@ -2567,6 +2571,7 @@ mod tests {
     /// Echoes whatever each connection sends; a failed handshake just ends that
     /// connection.
     async fn spawn_tls_echo_server() -> u16 {
+        #[allow(deprecated)] // same ring provider as tls_client_config
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let config = ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()
